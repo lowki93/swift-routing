@@ -161,13 +161,21 @@ struct RouterPresentModifierTests {
     }
 
     @Test
-    func siblingTreeSheetPresented_return_noEvent() {
-      let otherRouter = Router(configuration: Configuration())
-      let recorder = Recorder(router: router, scope: .own)
+    func siblingTabSheetPresented_return_noEventWhileTreeScopeReceivesIt() {
+      let tabRouter = TabRouter(tab: TestTabRoute.home, parent: router)
+      let homeRouter = Router(root: AnyRoute(wrapped: TestRoute.home), type: TestTabRoute.home.type, parent: tabRouter)
+      let settingsRouter = Router(
+        root: AnyRoute(wrapped: TestRoute.settings),
+        type: TestTabRoute.settings.type,
+        parent: tabRouter
+      )
+      let ownRecorder = Recorder(router: homeRouter, scope: .own)
+      let treeRecorder = Recorder(router: homeRouter, scope: .tree)
 
-      otherRouter.present(TestRoute.settings)
+      settingsRouter.present(TestRoute.details(id: "42"))
 
-      #expect(recorder.events.isEmpty)
+      #expect(ownRecorder.events.isEmpty)
+      #expect(treeRecorder.events == [Event(isPresented: true, routerId: settingsRouter.id)])
     }
   }
 }

@@ -21,6 +21,10 @@ public enum RouterPresentScope: Sendable, Equatable {
   /// That router is the one read from the environment (`@Environment(\.router)`). A modal
   /// presented by another router of the tree, such as the nested sheet of a modal this router
   /// presented, is ignored. Screens pushed on a router share it, so their modals count.
+  ///
+  /// - Important: `RoutingView` and `RoutingSplitView` inject their router into their content
+  ///   only. Attached to the container itself, the modifier reads the parent's router and does not
+  ///   fire for the container's own sheets. Attach it inside the content instead.
   case own
 }
 
