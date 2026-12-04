@@ -35,7 +35,9 @@ The navigation API guide in `.skills/swift-routing/` can help you understand int
 - Check in `pr-head/` whether the problem it describes is fixed. `outdated: true` only means the lines moved, not that it's fixed.
 - **Fixed** (outdated or not): add it to the resolved marker (step 5). The workflow then replies in the thread and resolves it.
 - **Not fixed, `outdated: false`:** leave it open and don't post the same finding again. Count it in the summary as still open.
-- **Not fixed, `outdated: true`:** the workflow resolves the old thread after the review, so re-post the finding as a new inline comment on its current line (step 5), or in the summary's "couldn't be placed inline" list when the line isn't in the diff. Don't put it in the marker.
+- **Not fixed, `outdated: true`:** the workflow resolves the old thread after the review, so re-post the finding as a new inline comment on its current line (step 5), or in the summary's "couldn't be placed inline" list when the line isn't in the diff. Don't put it in the marker. Count it in the summary as re-posted, not as a new finding.
+
+The workflow resolves outdated threads only when your summary ends with a valid marker, so always post it, even as `[]`.
 
 Never resolve or reply to a thread yourself.
 

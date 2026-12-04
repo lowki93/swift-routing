@@ -110,8 +110,8 @@ jobs:
       # Claude can't resolve threads itself (that would need `gh api graphql`, which allows any
       # mutation). It lists the fixed ones in a hidden marker at the end of its summary comment;
       # this step resolves only threads collected above (open, Claude's, on this PR). It also
-      # resolves the outdated ones left: Claude re-posted any finding that still applies on the
-      # current lines, so the old threads only hide in the UI.
+      # resolves the outdated ones left: Claude re-posted any finding that still applies, so the
+      # old threads would only stay hidden in the UI.
       - name: Resolve fixed and outdated Claude review threads
         # Also after a failed Review step: Claude may have posted its summary before failing.
         if: ${{ !cancelled() && steps.previous.outcome == 'success' }}
@@ -124,17 +124,18 @@ jobs:
           summary=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
             | jq -rs --arg since "$STARTED_AT" \
               '[add[] | select(.user.login == "claude[bot]" and .created_at >= $since)] | last | .body // ""')
-          # The summary is posted last, after the inline comments. Without it, findings that
-          # still apply may not be re-posted yet, so nothing is resolved.
+          # The summary is posted last, after the inline comments, and always ends with the
+          # marker. Without both, findings that still apply may not be re-posted yet, so
+          # nothing is resolved.
           if [ -z "$summary" ]; then
             echo "::warning::No claude[bot] summary comment found for this run; nothing to resolve."
             exit 0
           fi
-          marker=$(printf '%s\n' "$summary" | grep -o '<!-- claude-review-resolved: .* -->' | tail -n 1 \
-            | sed -e 's/^<!-- claude-review-resolved: //' -e 's/ -->$//')
+          marker=$(printf '%s\n' "$summary" | { grep -o '<!-- claude-review-resolved: .* -->' || true; } \
+            | tail -n 1 | sed -e 's/^<!-- claude-review-resolved: //' -e 's/ -->$//')
           if [ -z "$marker" ] || ! jq -e 'type == "array"' <<<"$marker" > /dev/null; then
-            echo "No resolved-threads marker in this run's summary."
-            marker='[]'
+            echo "::warning::No valid resolved-threads marker in this run's summary; nothing to resolve."
+            exit 0
           fi
 
           # Resolve first: a reply on a thread that then fails to resolve would be posted
@@ -152,8 +153,8 @@ jobs:
             echo "Resolved $1"
           }
 
-          # Ids handled by the marker, so the outdated pass skips them. A file, because the
-          # loop below must not run in a subshell.
+          # Ids already handled, so a thread is closed once: a repeated marker id, or a fixed
+          # thread that is also outdated, gets a single reply.
           handled=.pr-review/handled-ids.txt
           : > "$handled"
           while read -r item; do
@@ -163,15 +164,18 @@ jobs:
               echo "Skipping $id: not an open Claude thread on this PR."
               continue
             fi
+            if grep -qxF "$id" "$handled"; then
+              continue
+            fi
             echo "$id" >> "$handled"
             close_thread "$id" "Fixed in ${HEAD_SHA:0:7}: ${reason}"
           done < <(jq -c '.[] | select(type == "object" and (.id | type) == "string")' <<<"$marker")
 
           # Outdated threads not reported as fixed: their lines changed, so GitHub hides them.
-          # Claude re-posted any finding that still applies on the current lines.
+          # Claude re-posted any finding that still applies in this review.
           while read -r id; do
             if grep -qxF "$id" "$handled"; then
               continue
             fi
-            close_thread "$id" "Outdated in ${HEAD_SHA:0:7}: the code changed since this review; any finding that still applies was re-posted on the current lines."
+            close_thread "$id" "Outdated in ${HEAD_SHA:0:7}: the code changed since this comment; any finding that still applies was re-posted in the latest review."
           done < <(jq -r '.[] | select(.outdated == true) | .id' .pr-review/previous-threads.json)
