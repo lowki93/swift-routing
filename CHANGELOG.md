@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `View.routerPresent(scope:perform:)` and `RouterPresentScope` (`.tree`, `.own`). `.tree` is what `routerPresent(perform:)` does today. `.own` only calls back for the sheets and covers presented by the router of the view the modifier is attached to (the router in `@Environment(\.router)`, compared by identity), so a modal presented by a presented child, or by another tab's router, is ignored. Screens pushed on a router share it, so their modals count. `routerPresent(perform:)` is unchanged (#178)
+
+### Documentation
+
+- `routerPresent(perform:)` documented what it does: the closure is called for every sheet or cover presented or dismissed anywhere in the router tree, because a router and the routers it presents share one presentation signal, and its `router` argument is the router that presented the modal, not necessarily the current one. It said "from the current router" (#178)
+
 ## [1.2.1] - 2026-11-25
 
 ### Added
