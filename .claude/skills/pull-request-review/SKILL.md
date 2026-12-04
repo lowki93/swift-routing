@@ -33,8 +33,11 @@ The navigation API guide in `.skills/swift-routing/` can help you understand int
 `.pr-review/previous-threads.json` lists the threads from earlier Claude reviews that are still open (`id`, `path`, `line`, `outdated`, `body`). It's an empty array on a first review. For each thread:
 
 - Check in `pr-head/` whether the problem it describes is fixed. `outdated: true` only means the lines moved, not that it's fixed.
-- **Fixed:** add it to the resolved marker (step 5). The workflow then replies in the thread and resolves it. Never resolve or reply to a thread yourself.
-- **Not fixed:** leave it open and don't post the same finding again. Count it in the summary as still open.
+- **Fixed** (outdated or not): add it to the resolved marker (step 5). The workflow then replies in the thread and resolves it.
+- **Not fixed, `outdated: false`:** leave it open and don't post the same finding again. Count it in the summary as still open.
+- **Not fixed, `outdated: true`:** the workflow resolves the old thread after the review, so re-post the finding as a new inline comment on its current line (step 5), or in the summary's "couldn't be placed inline" list when the line isn't in the diff. Don't put it in the marker.
+
+Never resolve or reply to a thread yourself.
 
 ## 4. Review
 
@@ -71,7 +74,7 @@ Most real bugs live in code the PR doesn't touch. Before writing findings:
 - Then exactly **one summary comment** with `gh pr comment $ARGUMENTS --body "..."`:
   - a one-line verdict (ready to merge / needs changes);
   - the number of new findings per severity;
-  - on a follow-up review: how many previous threads are resolved and how many are still open;
+  - on a follow-up review: how many previous threads are resolved, how many are still open, and how many outdated findings were re-posted;
   - one or two lines on what is good in the PR;
   - findings that couldn't be placed inline, if any;
   - a line inviting maintainers to rate findings: `_Maintainers: react 👍 / 👎 on each inline finding to rate it._`;

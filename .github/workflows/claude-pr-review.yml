@@ -109,8 +109,10 @@ jobs:
 
       # Claude can't resolve threads itself (that would need `gh api graphql`, which allows any
       # mutation). It lists the fixed ones in a hidden marker at the end of its summary comment;
-      # this step resolves only threads collected above (open, Claude's, on this PR).
-      - name: Resolve fixed Claude review threads
+      # this step resolves only threads collected above (open, Claude's, on this PR). It also
+      # resolves the outdated ones left: Claude re-posted any finding that still applies on the
+      # current lines, so the old threads only hide in the UI.
+      - name: Resolve fixed and outdated Claude review threads
         # Also after a failed Review step: Claude may have posted its summary before failing.
         if: ${{ !cancelled() && steps.previous.outcome == 'success' }}
         env:
@@ -122,6 +124,8 @@ jobs:
           summary=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
             | jq -rs --arg since "$STARTED_AT" \
               '[add[] | select(.user.login == "claude[bot]" and .created_at >= $since)] | last | .body // ""')
+          # The summary is posted last, after the inline comments. Without it, findings that
+          # still apply may not be re-posted yet, so nothing is resolved.
           if [ -z "$summary" ]; then
             echo "::warning::No claude[bot] summary comment found for this run; nothing to resolve."
             exit 0
@@ -130,25 +134,44 @@ jobs:
             | sed -e 's/^<!-- claude-review-resolved: //' -e 's/ -->$//')
           if [ -z "$marker" ] || ! jq -e 'type == "array"' <<<"$marker" > /dev/null; then
             echo "No resolved-threads marker in this run's summary."
-            exit 0
+            marker='[]'
           fi
-          jq -c '.[] | select(type == "object" and (.id | type) == "string")' <<<"$marker" | while read -r item; do
+
+          # Resolve first: a reply on a thread that then fails to resolve would be posted
+          # again on the next run. One failing thread doesn't stop the others.
+          close_thread() {
+            if ! gh api graphql -f id="$1" \
+              -f query='mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { isResolved } } }' > /dev/null; then
+              echo "::warning::Could not resolve $1"
+              return
+            fi
+            gh api graphql -f id="$1" -f body="$2" \
+              -f query='mutation($id: ID!, $body: String!) {
+                addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId } }' > /dev/null \
+              || echo "::warning::Resolved $1 but could not reply"
+            echo "Resolved $1"
+          }
+
+          # Ids handled by the marker, so the outdated pass skips them. A file, because the
+          # loop below must not run in a subshell.
+          handled=.pr-review/handled-ids.txt
+          : > "$handled"
+          while read -r item; do
             id=$(jq -r '.id' <<<"$item")
             reason=$(jq -r '.reason // "addressed"' <<<"$item" | head -c 300)
             if ! jq -e --arg id "$id" 'any(.[]; .id == $id)' .pr-review/previous-threads.json > /dev/null; then
               echo "Skipping $id: not an open Claude thread on this PR."
               continue
             fi
-            # Resolve first: a reply on a thread that then fails to resolve would be posted
-            # again on the next run. One failing thread doesn't stop the others.
-            if ! gh api graphql -f id="$id" \
-              -f query='mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { isResolved } } }' > /dev/null; then
-              echo "::warning::Could not resolve $id"
+            echo "$id" >> "$handled"
+            close_thread "$id" "Fixed in ${HEAD_SHA:0:7}: ${reason}"
+          done < <(jq -c '.[] | select(type == "object" and (.id | type) == "string")' <<<"$marker")
+
+          # Outdated threads not reported as fixed: their lines changed, so GitHub hides them.
+          # Claude re-posted any finding that still applies on the current lines.
+          while read -r id; do
+            if grep -qxF "$id" "$handled"; then
               continue
             fi
-            gh api graphql -f id="$id" -f body="Fixed in ${HEAD_SHA:0:7}: ${reason}" \
-              -f query='mutation($id: ID!, $body: String!) {
-                addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $id, body: $body }) { clientMutationId } }' > /dev/null \
-              || echo "::warning::Resolved $id but could not reply"
-            echo "Resolved $id"
-          done
+            close_thread "$id" "Outdated in ${HEAD_SHA:0:7}: the code changed since this review; any finding that still applies was re-posted on the current lines."
+          done < <(jq -r '.[] | select(.outdated == true) | .id' .pr-review/previous-threads.json)
