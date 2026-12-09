@@ -89,7 +89,7 @@ jobs:
       # Dependabot proposes upgrades (.github/dependabot.yml). `actions/checkout` stays on a
       # major tag on purpose: it's first-party and never sees that secret.
       - name: Review
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Since v1.0.288 the action skips fork PRs unless this is set, and external
