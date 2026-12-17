@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Documentation
+
+- Tab examples (DocC, doc comments, AI skills) now apply `.tag(tab)` to each `RoutingView(tab:)` inside `RoutingTabView` / `TabView(selection:)`, and `TabNavigation` states the rule. Without it `TabView` falls back to the first tab at launch and after a push (#182)
+
 ## [1.3.0] - 2026-12-04
 
 ### Added

@@ -53,16 +53,21 @@ struct ContentView: View {
         RoutingTabView(tab: $selectedTab, destination: HomeRoute.self) { destination in
             RoutingView(tab: HomeTab.home, destination: destination, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
             
             RoutingView(tab: HomeTab.search, destination: destination, root: .search)
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                .tag(HomeTab.search)
             
             RoutingView(tab: HomeTab.profile, destination: destination, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }
 ```
+
+> Important: Each `RoutingView(tab:)` inside `RoutingTabView` or `TabView(selection:)` needs `.tag(tab)` with the same tab value as its `tab:` argument. Without it, `TabView` cannot match the selection and falls back to the first tab, at launch and after a push.
 
 ## Option 2: Using Native TabView
 
@@ -77,12 +82,15 @@ struct ContentView: View {
         TabView(selection: .tabToRoot(for: $selectedTab, in: router)) {
             RoutingView(tab: HomeTab.home, destination: HomeRoute.self, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
             
             RoutingView(tab: HomeTab.search, destination: HomeRoute.self, root: .search)
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                .tag(HomeTab.search)
             
             RoutingView(tab: HomeTab.profile, destination: HomeRoute.self, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }

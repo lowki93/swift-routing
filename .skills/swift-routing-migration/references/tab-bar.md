@@ -42,9 +42,11 @@ struct ContentView: View {
         RoutingTabView(tab: $selectedTab, destination: HomeRoute.self) { destination in
             RoutingView(tab: .home, destination: destination, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
 
             RoutingView(tab: .profile, destination: destination, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }
@@ -65,9 +67,11 @@ struct ContentView: View {
         TabView(selection: .tabToRoot(for: $selectedTab, in: router)) {
             RoutingView(tab: .home, destination: HomeRoute.self, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
 
             RoutingView(tab: .profile, destination: HomeRoute.self, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }
@@ -91,5 +95,6 @@ tabRouter?.present(HomeRoute.settings, in: nil)  // current tab
 
 - Use `RoutingTabView` when `@Environment(\.tabRouter)` is needed — native `TabView` does not inject it.
 - One `RoutingView` per tab.
+- Replace each integer tag (`.tag(0)`, `.tag(1)`) with `.tag(tab)`, using the same tab value as the `RoutingView(tab:)` argument. Without it, `TabView` cannot match the selection and falls back to the first tab, at launch and after a push.
 - Pass `in: nil` to target the currently selected tab.
 - If `in tab` is non-`nil`, `TabRouter` automatically switches to that tab before executing the action.

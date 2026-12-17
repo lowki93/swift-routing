@@ -69,6 +69,8 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
 
   /// Initializes a `RoutingView` for tab-based navigation with custom root content.
   ///
+  /// Inside a `RoutingTabView` or `TabView(selection:)`, add `.tag(tab)` with the same tab value.
+  ///
   /// - Parameters:
   ///   - tab: The tab associated with the navigation, conforming to `TabRoute`.
   ///   - destination: The type conforming to `RouteDestination`, defining the available routes.
@@ -161,6 +163,8 @@ extension RoutingView where Content == EmptyView {
   }
 
   /// Initializes a `RoutingView` for tab-based navigation.
+  ///
+  /// Inside a `RoutingTabView` or `TabView(selection:)`, add `.tag(tab)` with the same tab value.
   ///
   /// - Parameters:
   ///   - tab: The tab associated with the navigation.
