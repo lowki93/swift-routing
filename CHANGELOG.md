@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
 ### Added
 
 - `View.routerPresent(scope:perform:)` and `RouterPresentScope` (`.tree`, `.own`). `.tree` is what `routerPresent(perform:)` does today. `.own` only calls back for the sheets and covers presented by the router of the view the modifier is attached to (the router in `@Environment(\.router)`, compared by identity), so a modal presented by a presented child, or by another tab's router, is ignored. Screens pushed on a router share it, so their modals count. `routerPresent(perform:)` is unchanged (#178)
@@ -440,7 +442,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Initial project foundation (#1, #2, #3, #4)
 
-[Unreleased]: https://github.com/lowki93/swift-routing/compare/1.2.1...HEAD
+[Unreleased]: https://github.com/lowki93/swift-routing/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/lowki93/swift-routing/compare/1.2.1...1.3.0
 [1.2.1]: https://github.com/lowki93/swift-routing/compare/1.2.0...1.2.1
 [1.2.0]: https://github.com/lowki93/swift-routing/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/lowki93/swift-routing/compare/1.0.0...1.1.0
