@@ -95,5 +95,6 @@ tabRouter?.present(HomeRoute.settings, in: nil)  // current tab
 
 - Use `RoutingTabView` when `@Environment(\.tabRouter)` is needed — native `TabView` does not inject it.
 - One `RoutingView` per tab.
+- Replace each integer tag (`.tag(0)`, `.tag(1)`) with `.tag(tab)`, using the same tab value as the `RoutingView(tab:)` argument. Without it, `TabView` cannot match the selection and falls back to the first tab, at launch and after a push.
 - Pass `in: nil` to target the currently selected tab.
 - If `in tab` is non-`nil`, `TabRouter` automatically switches to that tab before executing the action.
