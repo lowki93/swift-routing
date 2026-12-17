@@ -1,0 +1,8 @@
+{
+  "verify": "swift test --filter SwiftRoutingTests && swift test --filter SwiftRoutingTestSupportTests && swift test --filter SwiftRoutingMacrosTests",
+  "profiles": [
+    { "name": "swift-routing", "detect": ["Package.swift"], "skills": ["swift-routing-rules"] }
+  ],
+  "selectedProfiles": ["swift-routing"],
+  "reviewers": ["code-review"]
+}
