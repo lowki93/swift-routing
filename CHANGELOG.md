@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `RoutingView(tab:)` now tags itself with its tab. Under `RoutingTabView`, or a `TabView(selection:)`, an untagged `RoutingView(tab:)` was never selected: the first tab showed at launch and again after a push in another tab. An explicit `.tag(tab)` still works (#182)
+
 ## [1.3.0] - 2026-12-04
 
 ### Added
