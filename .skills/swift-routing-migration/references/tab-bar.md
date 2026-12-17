@@ -42,9 +42,11 @@ struct ContentView: View {
         RoutingTabView(tab: $selectedTab, destination: HomeRoute.self) { destination in
             RoutingView(tab: .home, destination: destination, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
 
             RoutingView(tab: .profile, destination: destination, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }
@@ -65,9 +67,11 @@ struct ContentView: View {
         TabView(selection: .tabToRoot(for: $selectedTab, in: router)) {
             RoutingView(tab: .home, destination: HomeRoute.self, root: .home)
                 .tabItem { Label("Home", systemImage: "house") }
+                .tag(HomeTab.home)
 
             RoutingView(tab: .profile, destination: HomeRoute.self, root: .profile)
                 .tabItem { Label("Profile", systemImage: "person") }
+                .tag(HomeTab.profile)
         }
     }
 }

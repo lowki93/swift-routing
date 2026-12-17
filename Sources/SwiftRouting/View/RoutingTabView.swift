@@ -19,11 +19,16 @@ import SwiftUI
 ///
 /// RoutingTabView(tab: $tab, destination: HomeRoute.self) { destination in
 ///   RoutingView(tab: HomeTab.home, destination: destination, root: .page1)
+///     .tabItem { Label("Home", systemImage: "house") }
+///     .tag(HomeTab.home)
 ///   RoutingView(tab: HomeTab.user, destination: destination, root: .page2)
+///     .tabItem { Label("User", systemImage: "person") }
+///     .tag(HomeTab.user)
 /// }
 /// ```
 ///
-/// Each `RoutingView(tab:)` tags itself with its tab, so no `.tag(...)` is needed.
+/// Each `RoutingView(tab:)` needs `.tag(tab)` with the same tab value, otherwise `TabView`
+/// cannot match the selection and falls back to the first tab.
 ///
 /// ## TabToRoot Behavior
 /// - If the user taps on the currently selected tab, the navigation stack is reset.
@@ -37,7 +42,11 @@ import SwiftUI
 ///
 /// TabView(selection: .tabToRoot(for: $tab, in: router)) {
 ///     RoutingView(tab: HomeTab.tab1, destination: HomeRoute.self, root: .page1)
+///       .tabItem { Label("Tab 1", systemImage: "1.circle") }
+///       .tag(HomeTab.tab1)
 ///     RoutingView(tab: HomeTab.tab2, destination: HomeRoute.self) { Page2View() }
+///       .tabItem { Label("Tab 2", systemImage: "2.circle") }
+///       .tag(HomeTab.tab2)
 /// }
 /// ```
 @MainActor

@@ -52,6 +52,7 @@ RoutingView(destination: HomeRoute.self, root: .home) {
 ## Tabs
 
 `RoutingView` also supports tab-scoped stacks via `RoutingView(tab:destination:root:)`.
+Inside `RoutingTabView` or `TabView(selection:)`, add `.tag(tab)` (same tab value) to each `RoutingView(tab:)`.
 For complete tab orchestration and `TabRouter` usage, see `references/tab-router.md`.
 
 ## Presented Routers

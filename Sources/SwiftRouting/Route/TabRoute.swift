@@ -35,6 +35,9 @@ import Foundation
 /// ```swift
 /// RoutingView(tab: HomeTab.tab1, destination: HomeRoute.self, root: .page1)
 /// ```
+///
+/// Inside a `RoutingTabView` or `TabView(selection:)`, also apply `.tag(HomeTab.tab1)` (the same tab value)
+/// to that `RoutingView`, otherwise `TabView` falls back to the first tab.
 public protocol TabRoute: Route {
   var hideTabBarOnPush: Bool { get }
 }

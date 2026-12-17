@@ -46,7 +46,6 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
   private let destination: Destination.Type
   private let root: Destination.R
   private let content: Content?
-  private let tag: ((AnyView) -> AnyView)?
   private var parent: BaseRouter {
     if case .tab = type {
       return tabRouter ?? router
@@ -59,11 +58,9 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
     inStack: Bool,
     destination: Destination.Type,
     root: Destination.R,
-    content: (() -> Content)?,
-    tag: ((AnyView) -> AnyView)? = nil
+    content: (() -> Content)?
   ) {
     self.type = type
-    self.tag = tag
     self.inStack = inStack
     self.destination = destination
     self.root = root
@@ -72,7 +69,7 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
 
   /// Initializes a `RoutingView` for tab-based navigation with custom root content.
   ///
-  /// The view tags itself with `tab`, so a `TabView(selection:)` selects it without `.tag(...)`.
+  /// Inside a `RoutingTabView` or `TabView(selection:)`, add `.tag(tab)` with the same tab value.
   ///
   /// - Parameters:
   ///   - tab: The tab associated with the navigation, conforming to `TabRoute`.
@@ -85,14 +82,7 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
     root: Destination.R,
     @ViewBuilder content: @escaping () -> Content
   ) {
-    self.init(
-      type: tab.type,
-      inStack: true,
-      destination: destination,
-      root: root,
-      content: content,
-      tag: { AnyView($0.tag(tab)) }
-    )
+    self.init(type: tab.type, inStack: true, destination: destination, root: root, content: content)
   }
 
   /// Initializes a `RoutingView` for stack-based navigation with custom root content.
@@ -109,19 +99,13 @@ public struct RoutingView<Destination: RouteDestination, Content: View>: View {
     self.init(type: .stack(root.name), inStack: true, destination: destination, root: root, content: content)
   }
 
-  @ViewBuilder
   public var body: some View {
-    let view = WrappedView(
+    WrappedView(
       router: Router(root: AnyRoute(wrapped: root, inStack: inStack), type: type, parent: parent),
       inStack: inStack,
       destination: destination,
       content: content
     )
-    if let tag {
-      tag(AnyView(view))
-    } else {
-      view
-    }
   }
 
   private struct WrappedView: View {
@@ -180,21 +164,14 @@ extension RoutingView where Content == EmptyView {
 
   /// Initializes a `RoutingView` for tab-based navigation.
   ///
-  /// The view tags itself with `tab`, so a `TabView(selection:)` selects it without `.tag(...)`.
+  /// Inside a `RoutingTabView` or `TabView(selection:)`, add `.tag(tab)` with the same tab value.
   ///
   /// - Parameters:
   ///   - tab: The tab associated with the navigation.
   ///   - destination: The destination type conforming to `RouteDestination`.
   ///   - root: The initial route.
   public init(tab: some TabRoute, destination: Destination.Type, root: Destination.R) {
-    self.init(
-      type: tab.type,
-      inStack: true,
-      destination: destination,
-      root: root,
-      content: nil,
-      tag: { AnyView($0.tag(tab)) }
-    )
+    self.init(type: tab.type, inStack: true, destination: destination, root: root, content: nil)
   }
 
   /// Initializes a `RoutingView` for stack-based navigation.

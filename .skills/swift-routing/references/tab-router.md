@@ -66,7 +66,7 @@ If you adopt `@HideTabBarOnPush`, delete the extension's `hideTabBarOnPush` (kee
 
 ## Build a Tab Container
 
-Use `RoutingTabView` to create a `TabRouter` scope and one `RoutingView` per tab. `RoutingView(tab:)` tags itself with its tab, so no `.tag(...)` is needed:
+Use `RoutingTabView` to create a `TabRouter` scope and one `RoutingView` per tab. Each `RoutingView(tab:)` needs `.tag(tab)` with the same tab value, otherwise `TabView` falls back to the first tab:
 
 ```swift
 struct ContentView: View {
@@ -76,12 +76,15 @@ struct ContentView: View {
     RoutingTabView(tab: $selectedTab, destination: HomeRoute.self) { destination in
       RoutingView(tab: HomeTab.home, destination: destination, root: .home)
         .tabItem { Label("Home", systemImage: "house") }
+        .tag(HomeTab.home)
 
       RoutingView(tab: HomeTab.search, destination: destination, root: .search)
         .tabItem { Label("Search", systemImage: "magnifyingglass") }
+        .tag(HomeTab.search)
 
       RoutingView(tab: HomeTab.profile, destination: destination, root: .profile)
         .tabItem { Label("Profile", systemImage: "person") }
+        .tag(HomeTab.profile)
     }
   }
 }
@@ -97,7 +100,9 @@ You can also use native `TabView` with `.tabToRoot(...)` for simple tab behavior
 
 TabView(selection: .tabToRoot(for: $selectedTab, in: router)) {
   RoutingView(tab: HomeTab.home, destination: HomeRoute.self, root: .home)
+    .tag(HomeTab.home)
   RoutingView(tab: HomeTab.search, destination: HomeRoute.self, root: .search)
+    .tag(HomeTab.search)
 }
 ```
 

@@ -7,8 +7,6 @@ import SwiftUI
 @MainActor
 final class RenderRecorder {
   var rendered: [String] = []
-  var hasTag = false
-  var tag: TestTabRoute?
 }
 
 /// Records its name each time its body is evaluated.
@@ -19,24 +17,6 @@ struct RenderProbe: View {
   var body: some View {
     recorder.rendered.append(name)
     return Text(name)
-  }
-}
-
-/// Reads the tab tag carried by the first subview of `content` through container values.
-@available(macOS 15, *)
-struct TagReader<Content: View>: View {
-  let expected: TestTabRoute
-  let recorder: RenderRecorder
-  let content: Content
-
-  var body: some View {
-    Group(subviews: content) { subviews in
-      let _ = {
-        recorder.tag = subviews.first?.containerValues.tag(for: TestTabRoute.self)
-        recorder.hasTag = subviews.first?.containerValues.hasTag(expected) ?? false
-      }()
-      Color.clear
-    }
   }
 }
 
