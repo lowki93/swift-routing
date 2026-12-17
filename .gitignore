@@ -13,3 +13,6 @@ DerivedData/
 /.claude/*
 !/.claude/agents
 !/.claude/skills
+
+# Agentic work items
+/.agentic/work/
