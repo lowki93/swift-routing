@@ -64,6 +64,8 @@ struct ContentView: View {
 }
 ```
 
+`RoutingView(tab:)` tags itself with its tab, so `RoutingTabView` and `TabView(selection:)` select it without a `.tag(...)`. Adding an explicit `.tag(tab)` stays optional and harmless.
+
 ## Option 2: Using Native TabView
 
 For simpler cases, use SwiftUI's `TabView` with the `.tabToRoot` binding:

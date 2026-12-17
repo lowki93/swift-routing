@@ -23,6 +23,8 @@ import SwiftUI
 /// }
 /// ```
 ///
+/// Each `RoutingView(tab:)` tags itself with its tab, so no `.tag(...)` is needed.
+///
 /// ## TabToRoot Behavior
 /// - If the user taps on the currently selected tab, the navigation stack is reset.
 /// - To react to same-tab taps from any child view, use ``onTabReselected(_:perform:)``.

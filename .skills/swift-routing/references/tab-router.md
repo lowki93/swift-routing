@@ -66,7 +66,7 @@ If you adopt `@HideTabBarOnPush`, delete the extension's `hideTabBarOnPush` (kee
 
 ## Build a Tab Container
 
-Use `RoutingTabView` to create a `TabRouter` scope and one `RoutingView` per tab:
+Use `RoutingTabView` to create a `TabRouter` scope and one `RoutingView` per tab. `RoutingView(tab:)` tags itself with its tab, so no `.tag(...)` is needed:
 
 ```swift
 struct ContentView: View {
